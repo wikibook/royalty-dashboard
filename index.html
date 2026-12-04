@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전자책 인세 정산 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kicker">전자책 인세 정산 대시보드</p>
+        <h1 id="finding">자료를 불러오는 중입니다</h1>
+        <p class="sub" id="sub">교보문고 · 알라딘 · 예스24 · 리디북스 정산 자료</p>
+      </div>
+      <div class="acts" id="acts" hidden>
+        <button type="button" id="dl-tsv" class="btn">원본 TSV</button>
+        <button type="button" id="dl-report" class="btn btn-main">전체 도서 보고서</button>
+        <button type="button" id="logout" class="btn ghost" hidden>로그아웃</button>
+      </div>
+    </div>
+
+    <form id="login" class="login" hidden novalidate>
+      <h1 class="login-title">전자책 인세 정산 대시보드</h1>
+      <p class="login-lead">허용 목록에 있는 계정으로 로그인하면 정산 자료를 불러옵니다.</p>
+      <label for="email">이메일</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">비밀번호</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-main" id="login-btn">로그인</button>
+      <p class="msg" id="login-msg" role="status"></p>
+      <p class="login-help">계정이 없거나 비밀번호를 잊었으면 관리자에게 문의하세요.</p>
+    </form>
+
+    <p class="loading" id="loading" role="status">자료를 불러오는 중…</p>
+
+    <div id="app" hidden>
+      <div class="filters">
+        <label>시작 월 <select id="start"></select></label>
+        <label>종료 월 <select id="end"></select></label>
+        <div class="chips" id="store-chips" aria-label="서점"></div>
+        <div class="chips" id="ch-chips" aria-label="채널"></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="fig" id="fig-month"><svg></svg></div>
+      <p class="note" id="copy-note" role="status"></p>
+    </div>
+  </div>
+</header>
+
+<main id="main" hidden>
+  <section class="band">
+    <div class="wrap two">
+      <div>
+        <h2 id="h-books">정산액 상위 도서</h2>
+        <div class="bars" id="top-books"></div>
+      </div>
+      <div>
+        <h2>채널별 정산액</h2>
+        <div class="fig small" id="fig-ch"><svg></svg></div>
+        <h2>파레토(ABC)</h2>
+        <div class="scroll" id="abc"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="book">
+    <div class="wrap">
+      <h2>도서별 판매내역</h2>
+      <label class="pick">도서 선택 <select id="book-pick"></select></label>
+      <p class="sub" id="book-sum"></p>
+      <div class="fig mid" id="fig-book"><svg></svg></div>
+      <div class="scroll" id="book-table"></div>
+      <p class="note">수량은 판매 − 취소(환불) 순수량, 정산단가 = 정산액 ÷ 수량, 적용률 = 정산액 ÷ (정가 × 수량). B2BC는 B2B에 합쳐 표시합니다.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>서점·채널별 정산</h2>
+      <div class="scroll" id="store-table"></div>
+      <h2>판매형태별 정산액</h2>
+      <div class="scroll" id="kind-table"></div>
+      <p class="note" id="foot"></p>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+  if ((window.DASHBOARD_CONFIG || {}).mode === 'supabase') {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"><\/script>');
+  }
+</script>
+<script src="app.js"></script>
+</body>
+</html>
