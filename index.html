@@ -71,7 +71,13 @@
   <section class="band alt" id="book">
     <div class="wrap">
       <h2>도서별 판매내역</h2>
-      <label class="pick">도서 선택 <select id="book-pick"></select></label>
+      <div class="pickrow">
+        <label class="pick">도서 선택 <select id="book-pick"></select></label>
+        <div class="chips" id="book-sort" role="group" aria-label="도서 목록 정렬">
+          <button type="button" class="chip" data-s="settle" aria-pressed="true">정산액순</button>
+          <button type="button" class="chip" data-s="title" aria-pressed="false">도서명순</button>
+        </div>
+      </div>
       <p class="sub" id="book-sum"></p>
       <div class="fig mid" id="fig-book"><svg></svg></div>
       <div class="scroll" id="book-table"></div>

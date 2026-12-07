@@ -15,7 +15,8 @@
                   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 저장 불가 환경 */ } } };
 
   let DATA = null, ROWS = [], MONTHS = [], LABELS = {}, BOOKS = {};
-  const st = { start: '', end: '', stores: new Set(STORE_ORDER), chans: new Set(['b2c', 'b2b']), book: '' };
+  const st = { start: '', end: '', stores: new Set(STORE_ORDER), chans: new Set(['b2c', 'b2b']), book: '', bookSort: 'settle' };
+  let BOOK_LIST = [];   // 현재 기간·필터의 도서별 합계 (정산액 내림차순)
 
   // ---------------------------------------------------------------- 데이터 불러오기
   async function fetchWithProgress(url) {
@@ -85,6 +86,7 @@
     const s0 = store.get('royalty.start'), e0 = store.get('royalty.end');
     st.end = MONTHS.includes(e0) ? e0 : last;
     st.start = MONTHS.includes(s0) && s0 <= st.end ? s0 : MONTHS[Math.max(0, MONTHS.indexOf(st.end) - 5)];
+    st.bookSort = store.get('royalty.bookSort') === 'title' ? 'title' : 'settle';
   }
 
   // ---------------------------------------------------------------- 집계
@@ -227,8 +229,8 @@
       .map(([g, d]) => `<tr><td>${g}</td><td>${d}</td><td class="n">${num(abc[g][0])}</td><td class="n">${num(abc[g][1])}</td></tr>`).join('')}</tbody></table>`;
 
     // 도서 선택
-    if (!books.some((b) => b.key === st.book)) st.book = books[0]?.key || '';
-    $('book-pick').innerHTML = books.map((b) => `<option value="${esc(b.key)}"${b.key === st.book ? ' selected' : ''}>${esc(title(b.key))} (${esc(won(b.settle))})</option>`).join('');
+    if (!books.some((b) => b.key === st.book)) st.book = books[0]?.key || '';   // 기본은 정산액 1위 도서
+    BOOK_LIST = books; fillBookPick();
     renderBook(rs, months);
 
     // 서점·채널, 판매형태
@@ -245,6 +247,16 @@
     const ks = groupBy(rs, (r) => r.store + '|' + r.kind);
     $('kind-table').innerHTML = `<table><thead><tr><th>서점</th>${kinds.map((k) => `<th>${esc(KIND[k] || k)}</th>`).join('')}</tr></thead><tbody>${STORE_ORDER.filter((s) => st.stores.has(s)).map((s) => `<tr><td>${esc(LABELS[s])}</td>${kinds.map((k) => `<td class="n">${num(sum(ks.get(s + '|' + k) || [], 'settle'))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     $('foot').textContent = `정산액은 각 서점 정산 파일의 출판사 정산액 합계입니다. 북큐브(2026-11 계약 해지)는 제외했습니다. 자료 기준: ${DATA.generated}`;
+  }
+
+  // 도서 선택 목록: 정산액순(기본) 또는 도서명순(가나다·숫자 자연 정렬)
+  const collator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' });
+  function fillBookPick() {
+    const list = st.bookSort === 'title'
+      ? BOOK_LIST.slice().sort((a, b) => collator.compare(title(a.key), title(b.key)))
+      : BOOK_LIST;
+    $('book-pick').innerHTML = list.map((b) => `<option value="${esc(b.key)}"${b.key === st.book ? ' selected' : ''}>${esc(title(b.key))} (${esc(won(b.settle))})</option>`).join('');
+    for (const btn of $('book-sort').querySelectorAll('.chip')) btn.setAttribute('aria-pressed', btn.dataset.s === st.bookSort);
   }
 
   function renderBook(rs = filtered(), months = range()) {
@@ -308,6 +320,10 @@ ${books.map((b) => `<h2>${esc(title(b.k))}${b.k.startsWith('?') ? '' : ' <small>
     chip('store-chips', STORE_ORDER.map((s) => [s, LABELS[s] || s]), st.stores, (k) => STORE_VAR[k]);
     chip('ch-chips', Object.entries(CH), st.chans);
     $('book-pick').addEventListener('change', (e) => { st.book = e.target.value; renderBook(); });
+    $('book-sort').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip'); if (!b || b.dataset.s === st.bookSort) return;
+      st.bookSort = b.dataset.s; store.set('royalty.bookSort', st.bookSort); fillBookPick();   // 선택한 도서는 그대로
+    });
     $('top-books').addEventListener('click', (e) => {
       const b = e.target.closest('.bar'); if (!b) return;
       st.book = b.dataset.key; $('book-pick').value = st.book; renderBook(); $('book').scrollIntoView({ behavior: 'smooth' });
