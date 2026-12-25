@@ -46,7 +46,7 @@
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { showLogin(); return null; }
     $('loading').hidden = false; $('login').hidden = true;
-    const { data, error } = await sb.rpc('dashboard_rows');
+    const { data, error } = await sb.rpc('ebook_dashboard_rows');
     if (error) {
       const msg = error.message.includes('allow') ? '허용 목록에 없는 계정입니다. 관리자에게 등록을 요청하세요.' : '자료를 불러오지 못했습니다: ' + error.message;
       await sb.auth.signOut(); showLogin(msg); return null;
